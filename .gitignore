@@ -8,6 +8,7 @@ settings.json
 __pycache__/
 *.pyc
 .DS_Store
+dist/
 # 读者上传的书和音频（带版权）
 原始资料/
 

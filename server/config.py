@@ -6,7 +6,7 @@
 """
 import os, json
 
-VERSION = '0.0.1-dev'
+VERSION = '0.1.0'
 HOST = '127.0.0.1'          # 只监听本机，不对局域网开放。不提供改成别的地址的开关。
 DEFAULT_PORT = 8765
 
