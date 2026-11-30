@@ -1,0 +1,30 @@
+name: test
+# 在 Mac、Windows、Linux 上各跑一遍后端测试。仓库建好并推送后才会生效；还没有在 GitHub 上跑过。
+on: [push, pull_request]
+jobs:
+  test:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest, windows-latest]
+        python: ['3.9', '3.12']
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python }}
+      - run: python -m unittest discover -s tests -v
+        env:
+          PYTHONUTF8: '1'
+      # 前端端到端测试：先在 Mac 和 Linux 上跑（Windows 上 python 命令名不同，暂不加）
+      - uses: actions/setup-node@v4
+        if: runner.os != 'Windows'
+        with:
+          node-version: '20'
+      - run: |
+          python web/build.py
+          node --test web/tests/e2e.test.js
+        if: runner.os != 'Windows'
+        env:
+          PYTHON: python

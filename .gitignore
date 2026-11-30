@@ -1,0 +1,20 @@
+# 读者的数据和密钥永远不进仓库
+个人智库数据/
+secret.key
+secret.keys
+settings.json
+*.db
+.env
+__pycache__/
+*.pyc
+.DS_Store
+# 读者上传的书和音频（带版权）
+原始资料/
+
+# 不公开：设计师交付的原图和早期原型（公开前需确认设计素材的版权）
+设计/
+demo/
+设计差异清单_v0.5.md
+web/src/design_app.js
+web/assets/*.webp
+web/预览/
