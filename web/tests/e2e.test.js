@@ -32,12 +32,13 @@ const render = () => {
 };
 
 test.before(async () => {
-  proc = spawn(process.env.PYTHON || 'python3', [path.join(root, 'tests', 'serve_fake.py')], { env: Object.assign({}, process.env, { ZHIKU_NO_KEYRING: '1' }) });
-  let err = ''; proc.stderr.on('data', d => { err += d; });
+  proc = spawn(process.env.PYTHON || 'python3', ['-u', path.join(root, 'tests', 'serve_fake.py')], { env: Object.assign({}, process.env, { ZHIKU_NO_KEYRING: '1', PYTHONUNBUFFERED: '1', PYTHONUTF8: '1' }) });
+  let err = '', out = ''; proc.stderr.on('data', d => { err += d; });
   const line = await new Promise((res, rej) => {
-    let buf = ''; proc.stdout.on('data', d => { buf += d; const m = buf.match(/READY (\d+) (\d+)/); if (m) res(m); });
-    proc.on('exit', () => rej(new Error('后端没有启动：' + err)));
-    setTimeout(() => rej(new Error('后端启动超时：' + err)), 20000);
+    proc.stdout.on('data', d => { out += d; const m = out.match(/READY (\d+) (\d+)/); if (m) res(m); });
+    proc.on('error', e => rej(new Error('后端进程没能启动：' + e.message)));
+    proc.on('exit', code => rej(new Error('后端退出了（代码 ' + code + '）。输出：' + out + ' 错误：' + err)));
+    setTimeout(() => rej(new Error('后端启动超时。输出：[' + out + '] 错误：[' + err + '] 命令：' + (process.env.PYTHON || 'python3'))), 60000);
   });
   base = 'http://127.0.0.1:' + line[1]; fakeBase = 'http://127.0.0.1:' + line[2];
   const client = makeClient((u, i) => fetch(u, i), base);
